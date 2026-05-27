@@ -3,31 +3,45 @@ package com.github.petr_s.nmea;
 import android.location.Location;
 import com.github.petr_s.nmea.basic.BasicNMEAHandler;
 import com.github.petr_s.nmea.basic.BasicNMEAParser;
-
 import java.util.Arrays;
 import java.util.Set;
 
 public class NMEAParser implements BasicNMEAHandler {
+
     public static final String LOCATION_PROVIDER_NAME = "nmea-parser";
+
     private static final int FLAG_RMC = 1;
+
     private static final int FLAG_GGA = 2;
+
     private static final int LOCATION_FLAGS = FLAG_RMC | FLAG_GGA;
+
     private static final int SATELLITES_COUNT = 24;
+
     private final NMEAHandler handler;
+
     private final BasicNMEAParser basicParser;
+
     private final LocationFactory locationFactory;
+
     private Location location;
+
     private long lastTime;
+
     private int flags;
+
     private int satellitesCount;
+
     private GpsSatellite[] tempSatellites = new GpsSatellite[SATELLITES_COUNT];
+
     private Set<Integer> activeSatellites;
 
     public NMEAParser(NMEAHandler handler) {
         this(handler, new LocationFactory() {
+
             @Override
             public Location newLocation() {
-                return new Location(LOCATION_PROVIDER_NAME);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         });
     }
@@ -36,14 +50,13 @@ public class NMEAParser implements BasicNMEAHandler {
         this.handler = handler;
         this.locationFactory = locationFactory;
         basicParser = new BasicNMEAParser(this);
-
         if (handler == null) {
             throw new NullPointerException();
         }
     }
 
     public synchronized void parse(String sentence) {
-        basicParser.parse(sentence);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void resetLocationState() {
@@ -74,7 +87,6 @@ public class NMEAParser implements BasicNMEAHandler {
                 return false;
             }
         }
-
         return true;
     }
 
@@ -85,13 +97,13 @@ public class NMEAParser implements BasicNMEAHandler {
                     break;
                 } else {
                     satellite.setUsedInFix(activeSatellites.contains(satellite.getPrn()));
-                    satellite.setHasAlmanac(true); // TODO: ...
-                    satellite.setHasEphemeris(true);  // TODO: ...
+                    // TODO: ...
+                    satellite.setHasAlmanac(true);
+                    // TODO: ...
+                    satellite.setHasEphemeris(true);
                 }
             }
-
             handler.onSatellites(Arrays.asList(Arrays.copyOf(tempSatellites, satellitesCount)));
-
             Arrays.fill(tempSatellites, null);
             activeSatellites = null;
             satellitesCount = 0;
@@ -102,74 +114,55 @@ public class NMEAParser implements BasicNMEAHandler {
         if (count != satellitesCount) {
             satellitesCount = count;
         }
-
         GpsSatellite satellite = new GpsSatellite(prn);
         satellite.setAzimuth(azimuth);
         satellite.setElevation(elevation);
         satellite.setSnr(snr);
-
         tempSatellites[index] = satellite;
     }
 
     @Override
     public synchronized void onStart() {
-        handler.onStart();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public synchronized void onRMC(long date, long time, double latitude, double longitude, float speed, float direction) {
-        newLocation(time);
-
-        location.setTime(date | time);
-        location.setSpeed(speed);
-        location.setBearing(direction);
-
-        yieldLocation(time, FLAG_RMC);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public synchronized void onGGA(long time, double latitude, double longitude, float altitude, FixQuality quality, int satellites, float hdop) {
-        newLocation(time);
-
-        location.setLatitude(latitude);
-        location.setLongitude(longitude);
-        location.setAltitude(altitude);
-        location.setAccuracy(hdop * 4.0f);
-
-        yieldLocation(time, FLAG_GGA);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public synchronized void onGSV(int satellites, int index, int prn, float elevation, float azimuth, int snr) {
-        newSatellite(index, satellites, prn, elevation, azimuth, snr);
-
-        yieldSatellites();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onGSA(FixType type, Set<Integer> prns, float pdop, float hdop, float vdop) {
-        activeSatellites = prns;
-
-        yieldSatellites();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public synchronized void onUnrecognized(String sentence) {
-        handler.onUnrecognized(sentence);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public synchronized void onBadChecksum(int expected, int actual) {
-        handler.onBadChecksum(expected, actual);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public synchronized void onException(Exception e) {
-        handler.onException(e);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public synchronized void onFinished() {
-        handler.onFinish();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -1,118 +1,68 @@
 package com.github.petr_s.nmea.basic;
 
 import com.github.petr_s.nmea.basic.BasicNMEAHandler.FixQuality;
-
 import java.io.UnsupportedEncodingException;
 import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-
 import static com.github.petr_s.nmea.basic.BasicNMEAHandler.FixType;
 
 public class BasicNMEAParser {
+
     private static final float KNOTS2MPS = 0.514444f;
+
     private static final SimpleDateFormat TIME_FORMAT = new SimpleDateFormat("HHmmss", Locale.US);
+
     private static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("ddMMyy", Locale.US);
+
     private static final String COMMA = ",";
+
     private static final String CAP_FLOAT = "(\\d*[.]?\\d+)";
+
     private static final String HEX_INT = "[0-9a-fA-F]";
+
     private static final Pattern GENERAL_SENTENCE = Pattern.compile("^\\$(\\w{5}),(.*)[*](" + HEX_INT + "{2})$");
-    private static final Pattern GPRMC = Pattern.compile("(\\d{5})?" +
-            "(\\d[.]?\\d*)?" + COMMA +
-            regexify(Status.class) + COMMA +
-            "(\\d{2})(\\d{2}[.]\\d+)?" + COMMA +
-            regexify(VDir.class) + "?" + COMMA +
-            "(\\d{3})(\\d{2}[.]\\d+)?" + COMMA +
-            regexify(HDir.class) + "?" + COMMA +
-            CAP_FLOAT + "?" + COMMA +
-            CAP_FLOAT + "?" + COMMA +
-            "(\\d{6})?" + COMMA +
-            CAP_FLOAT + "?" + COMMA +
-            regexify(HDir.class) + "?" + COMMA + "?" +
-            regexify(FFA.class) + "?");
-    private static final Pattern GPGGA = Pattern.compile("(\\d{5})?" +
-            "(\\d[.]?\\d*)?" + COMMA +
-            "(\\d{2})(\\d{2}[.]\\d+)?" + COMMA +
-            regexify(VDir.class) + "?" + COMMA +
-            "(\\d{3})(\\d{2}[.]\\d+)?" + COMMA +
-            regexify(HDir.class) + "?" + COMMA +
-            "(\\d)?" + COMMA +
-            "(\\d{2})?" + COMMA +
-            CAP_FLOAT + "?" + COMMA +
-            CAP_FLOAT + "?,[M]" + COMMA +
-            CAP_FLOAT + "?,[M]" + COMMA +
-            CAP_FLOAT + "?" + COMMA +
-            "(\\d{4})?");
-    private static final Pattern GPGSV = Pattern.compile("(\\d+)" + COMMA +
-            "(\\d+)" + COMMA +
-            "(\\d{2})" + COMMA +
 
-            "(\\d{2})" + COMMA +
-            "(\\d{2})" + COMMA +
-            "(\\d{3})" + COMMA +
-            "(\\d{2})" + COMMA +
+    private static final Pattern GPRMC = Pattern.compile("(\\d{5})?" + "(\\d[.]?\\d*)?" + COMMA + regexify(Status.class) + COMMA + "(\\d{2})(\\d{2}[.]\\d+)?" + COMMA + regexify(VDir.class) + "?" + COMMA + "(\\d{3})(\\d{2}[.]\\d+)?" + COMMA + regexify(HDir.class) + "?" + COMMA + CAP_FLOAT + "?" + COMMA + CAP_FLOAT + "?" + COMMA + "(\\d{6})?" + COMMA + CAP_FLOAT + "?" + COMMA + regexify(HDir.class) + "?" + COMMA + "?" + regexify(FFA.class) + "?");
 
-            "(\\d{2})?" + COMMA + "?" +
-            "(\\d{2})?" + COMMA + "?" +
-            "(\\d{3})?" + COMMA + "?" +
-            "(\\d{2})?" + COMMA + "?" +
+    private static final Pattern GPGGA = Pattern.compile("(\\d{5})?" + "(\\d[.]?\\d*)?" + COMMA + "(\\d{2})(\\d{2}[.]\\d+)?" + COMMA + regexify(VDir.class) + "?" + COMMA + "(\\d{3})(\\d{2}[.]\\d+)?" + COMMA + regexify(HDir.class) + "?" + COMMA + "(\\d)?" + COMMA + "(\\d{2})?" + COMMA + CAP_FLOAT + "?" + COMMA + CAP_FLOAT + "?,[M]" + COMMA + CAP_FLOAT + "?,[M]" + COMMA + CAP_FLOAT + "?" + COMMA + "(\\d{4})?");
 
-            "(\\d{2})?" + COMMA + "?" +
-            "(\\d{2})?" + COMMA + "?" +
-            "(\\d{3})?" + COMMA + "?" +
-            "(\\d{2})?" + COMMA + "?" +
+    private static final Pattern GPGSV = Pattern.compile("(\\d+)" + COMMA + "(\\d+)" + COMMA + "(\\d{2})" + COMMA + "(\\d{2})" + COMMA + "(\\d{2})" + COMMA + "(\\d{3})" + COMMA + "(\\d{2})" + COMMA + "(\\d{2})?" + COMMA + "?" + "(\\d{2})?" + COMMA + "?" + "(\\d{3})?" + COMMA + "?" + "(\\d{2})?" + COMMA + "?" + "(\\d{2})?" + COMMA + "?" + "(\\d{2})?" + COMMA + "?" + "(\\d{3})?" + COMMA + "?" + "(\\d{2})?" + COMMA + "?" + "(\\d{2})?" + COMMA + "?" + "(\\d{2})?" + COMMA + "?" + "(\\d{3})?" + COMMA + "?" + "(\\d{2})?");
 
-            "(\\d{2})?" + COMMA + "?" +
-            "(\\d{2})?" + COMMA + "?" +
-            "(\\d{3})?" + COMMA + "?" +
-            "(\\d{2})?");
-    private static final Pattern GPGSA = Pattern.compile(regexify(Mode.class) + COMMA +
-            "(\\d)" + COMMA +
+    private static final Pattern GPGSA = Pattern.compile(regexify(Mode.class) + COMMA + "(\\d)" + COMMA + "(\\d{2})?" + COMMA + "(\\d{2})?" + COMMA + "(\\d{2})?" + COMMA + "(\\d{2})?" + COMMA + "(\\d{2})?" + COMMA + "(\\d{2})?" + COMMA + "(\\d{2})?" + COMMA + "(\\d{2})?" + COMMA + "(\\d{2})?" + COMMA + "(\\d{2})?" + COMMA + "(\\d{2})?" + COMMA + "(\\d{2})?" + COMMA + CAP_FLOAT + "?" + COMMA + CAP_FLOAT + "?" + COMMA + CAP_FLOAT + "?");
 
-            "(\\d{2})?" + COMMA +
-            "(\\d{2})?" + COMMA +
-            "(\\d{2})?" + COMMA +
-            "(\\d{2})?" + COMMA +
-            "(\\d{2})?" + COMMA +
-            "(\\d{2})?" + COMMA +
-            "(\\d{2})?" + COMMA +
-            "(\\d{2})?" + COMMA +
-            "(\\d{2})?" + COMMA +
-            "(\\d{2})?" + COMMA +
-            "(\\d{2})?" + COMMA +
-            "(\\d{2})?" + COMMA +
-
-            CAP_FLOAT + "?" + COMMA +
-            CAP_FLOAT + "?" + COMMA +
-            CAP_FLOAT + "?");
     private static HashMap<String, ParsingFunction> functions = new HashMap<>();
 
     static {
         TIME_FORMAT.setTimeZone(TimeZone.getTimeZone("UTC"));
         DATE_FORMAT.setTimeZone(TimeZone.getTimeZone("UTC"));
         functions.put("GPRMC", new ParsingFunction() {
+
             @Override
             public boolean parse(BasicNMEAHandler handler, String sentence) throws Exception {
-                return parseGPRMC(handler, sentence);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         });
         functions.put("GPGGA", new ParsingFunction() {
+
             @Override
             public boolean parse(BasicNMEAHandler handler, String sentence) throws Exception {
-                return parseGPGGA(handler, sentence);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         });
         functions.put("GPGSV", new ParsingFunction() {
+
             @Override
             public boolean parse(BasicNMEAHandler handler, String sentence) throws Exception {
-                return parseGPGSV(handler, sentence);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         });
         functions.put("GPGSA", new ParsingFunction() {
+
             @Override
             public boolean parse(BasicNMEAHandler handler, String sentence) throws Exception {
-                return parseGPGSA(handler, sentence);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         });
     }
@@ -121,7 +71,6 @@ public class BasicNMEAParser {
 
     public BasicNMEAParser(BasicNMEAHandler handler) {
         this.handler = handler;
-
         if (handler == null) {
             throw new NullPointerException();
         }
@@ -136,11 +85,9 @@ public class BasicNMEAParser {
                 time += ms * 1000;
             }
             if (Status.valueOf(matcher.nextString("status")) == Status.A) {
-                double latitude = toDegrees(matcher.nextInt("degrees"),
-                        matcher.nextFloat("minutes"));
+                double latitude = toDegrees(matcher.nextInt("degrees"), matcher.nextFloat("minutes"));
                 VDir vDir = VDir.valueOf(matcher.nextString("vertical-direction"));
-                double longitude = toDegrees(matcher.nextInt("degrees"),
-                        matcher.nextFloat("minutes"));
+                double longitude = toDegrees(matcher.nextInt("degrees"), matcher.nextFloat("minutes"));
                 HDir hDir = HDir.valueOf(matcher.nextString("horizontal-direction"));
                 float speed = matcher.nextFloat("speed") * KNOTS2MPS;
                 float direction = matcher.nextFloat("direction", 0.0f);
@@ -148,18 +95,10 @@ public class BasicNMEAParser {
                 Float magVar = matcher.nextFloat("magnetic-variation");
                 String magVarDir = matcher.nextString("direction");
                 String faa = matcher.nextString("faa");
-
-                handler.onRMC(date,
-                        time,
-                        vDir.equals(VDir.N) ? latitude : -latitude,
-                        hDir.equals(HDir.E) ? longitude : -longitude,
-                        speed,
-                        direction);
-
+                handler.onRMC(date, time, vDir.equals(VDir.N) ? latitude : -latitude, hDir.equals(HDir.E) ? longitude : -longitude, speed, direction);
                 return true;
             }
         }
-
         return false;
     }
 
@@ -171,11 +110,9 @@ public class BasicNMEAParser {
             if (ms != null) {
                 time += ms * 1000;
             }
-            double latitude = toDegrees(matcher.nextInt("degrees"),
-                    matcher.nextFloat("minutes"));
+            double latitude = toDegrees(matcher.nextInt("degrees"), matcher.nextFloat("minutes"));
             VDir vDir = VDir.valueOf(matcher.nextString("vertical-direction"));
-            double longitude = toDegrees(matcher.nextInt("degrees"),
-                    matcher.nextFloat("minutes"));
+            double longitude = toDegrees(matcher.nextInt("degrees"), matcher.nextFloat("minutes"));
             HDir hDir = HDir.valueOf(matcher.nextString("horizontal-direction"));
             FixQuality quality = FixQuality.values()[matcher.nextInt("quality")];
             int satellites = matcher.nextInt("n-satellites");
@@ -184,18 +121,9 @@ public class BasicNMEAParser {
             float separation = matcher.nextFloat("separation");
             Float age = matcher.nextFloat("age");
             Integer station = matcher.nextInt("station");
-
-            handler.onGGA(time,
-                    vDir.equals(VDir.N) ? latitude : -latitude,
-                    hDir.equals(HDir.E) ? longitude : -longitude,
-                    altitude - separation,
-                    quality,
-                    satellites,
-                    hdop);
-
+            handler.onGGA(time, vDir.equals(VDir.N) ? latitude : -latitude, hDir.equals(HDir.E) ? longitude : -longitude, altitude - separation, quality, satellites, hdop);
             return true;
         }
-
         return false;
     }
 
@@ -205,18 +133,15 @@ public class BasicNMEAParser {
             int sentences = matcher.nextInt("n-sentences");
             int index = matcher.nextInt("sentence-index") - 1;
             int satellites = matcher.nextInt("n-satellites");
-
             for (int i = 0; i < 4; i++) {
                 Integer prn = matcher.nextInt("prn");
                 Integer elevation = matcher.nextInt("elevation");
                 Integer azimuth = matcher.nextInt("azimuth");
                 Integer snr = matcher.nextInt("snr");
-
                 if (prn != null) {
                     handler.onGSV(satellites, index * 4 + i, prn, elevation, azimuth, snr);
                 }
             }
-
             return true;
         }
         return false;
@@ -237,9 +162,7 @@ public class BasicNMEAParser {
             float pdop = matcher.nextFloat("pdop");
             float hdop = matcher.nextFloat("hdop");
             float vdop = matcher.nextFloat("vdop");
-
             handler.onGSA(type, prns, pdop, hdop, vdop);
-
             return true;
         }
         return false;
@@ -265,60 +188,35 @@ public class BasicNMEAParser {
             sb.append(c.toString());
         }
         sb.append("])");
-
         return sb.toString();
     }
 
     public synchronized void parse(String sentence) {
-        if (sentence == null) {
-            throw new NullPointerException();
-        }
-
-        handler.onStart();
-        try {
-            ExMatcher matcher = new ExMatcher(GENERAL_SENTENCE.matcher(sentence));
-            if (matcher.matches()) {
-                String type = matcher.nextString("type");
-                String content = matcher.nextString("content");
-                int expected_checksum = matcher.nextHexInt("checksum");
-                int actual_checksum = calculateChecksum(sentence);
-
-                if (actual_checksum != expected_checksum) {
-                    handler.onBadChecksum(expected_checksum, actual_checksum);
-                } else if (!functions.containsKey(type) || !functions.get(type).parse(handler, content)) {
-                    handler.onUnrecognized(sentence);
-                }
-            } else {
-                handler.onUnrecognized(sentence);
-            }
-        } catch (Exception e) {
-            handler.onException(e);
-        } finally {
-            handler.onFinished();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private enum Status {
-        A,
-        V
+
+        A, V
     }
 
     private enum HDir {
-        E,
-        W
+
+        E, W
     }
 
     private enum VDir {
-        N,
-        S,
+
+        N, S
     }
 
     private enum Mode {
-        A,
-        M
+
+        A, M
     }
 
     private enum FFA {
+
         A,
         D,
         E,
@@ -328,11 +226,14 @@ public class BasicNMEAParser {
     }
 
     private static abstract class ParsingFunction {
+
         public abstract boolean parse(BasicNMEAHandler handler, String sentence) throws Exception;
     }
 
     private static class ExMatcher {
+
         Matcher original;
+
         int index;
 
         ExMatcher(Matcher original) {
@@ -341,35 +242,31 @@ public class BasicNMEAParser {
         }
 
         void reset() {
-            index = 1;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         boolean matches() {
-            return original.matches();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         String nextString(String name) {
-            return original.group(index++);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         Float nextFloat(String name, Float defaultValue) {
-            Float next = nextFloat(name);
-            return next == null ? defaultValue : next;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         Float nextFloat(String name) {
-            String next = nextString(name);
-            return next == null ? null : Float.parseFloat(next);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         Integer nextInt(String name) {
-            String next = nextString(name);
-            return next == null ? null : Integer.parseInt(next);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         Integer nextHexInt(String name) {
-            String next = nextString(name);
-            return next == null ? null : Integer.parseInt(next, 16);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }
